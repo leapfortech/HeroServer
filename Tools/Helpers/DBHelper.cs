@@ -55,33 +55,25 @@ namespace HeroServer
             // MULTI
             if (filterTypeId)
             {
-                if (request.PostTypeId == (long)PostType.News)
+                if (request.PostTypeId == PostType.News)
                 {
                     if (request is NewsFeedRequest newsRequest && newsRequest.NewsTypeIds != null && newsRequest.NewsTypeIds.Length > 0 && newsRequest.NewsTypeIds[0] != -1L)
-                        where.Add("News.NewsTypeId IN " +
-                                  "(SELECT TRY_CAST(value AS BIGINT) " +
-                                  "FROM STRING_SPLIT(@NewsTypeIds, ','))");
+                        where.Add("News.NewsTypeId IN (SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@NewsTypeIds, ','))");
                 }
-                else if (request.PostTypeId == (long)PostType.Memory)
+                else if (request.PostTypeId == PostType.Memory)
                 {
                     if (request is MemoryFeedRequest memoryRequest && memoryRequest.MemoryTypeIds != null && memoryRequest.MemoryTypeIds.Length > 0 && memoryRequest.MemoryTypeIds[0] != -1L)
-                        where.Add("Memory.MemoryTypeId IN " +
-                                  "(SELECT TRY_CAST(value AS BIGINT) " +
-                                  "FROM STRING_SPLIT(@MemoryTypeIds, ','))");
+                        where.Add("Memory.MemoryTypeId IN (SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@MemoryTypeIds, ','))");
                 }
-                else if (request.PostTypeId == (long)PostType.Happening)
+                else if (request.PostTypeId == PostType.Happening)
                 {
-                        where.Add("Happening.HappeningTypeId IN " +
-                                  "(SELECT TRY_CAST(value AS BIGINT) " +
-                                  "FROM STRING_SPLIT(@HappeningTypeIds, ','))");
-                
+                    if (request is HappeningFeedRequest happeningRequest && happeningRequest.HappeningTypeIds != null && happeningRequest.HappeningTypeIds.Length > 0 && happeningRequest.HappeningTypeIds[0] != -1L)
+                        where.Add("Happening.HappeningTypeId IN (SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@HappeningTypeIds, ','))");
                 }
-                else if (request.PostTypeId == (long)PostType.Product)
+                else if (request.PostTypeId == PostType.Product)
                 {
-                    if (request is ProductFeedRequest productRequest && productRequest.ProductTypeIds != null && productRequest.ProductTypeIds.Length > 0 && productRequest.ProductTypeIds[0] != -1L)
-                        where.Add("Product.ProductSubtypeId IN " +
-                                  "(SELECT TRY_CAST(value AS BIGINT) " +
-                                  "FROM STRING_SPLIT(@ProductTypeIds, ','))");
+                    //if (request is ProductFeedRequest productRequest && productRequest.ProductTypeIds != null && productRequest.ProductTypeIds.Length > 0 && productRequest.ProductTypeIds[0] != -1L)
+                    //    where.Add("ProductTypeId IN (SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@ProductTypeIds, ','))");
                 }
                 else
                     where.Add($"{feedTables[request.PostTypeId]}.{feedTables[request.PostTypeId]}TypeId = @{feedTables[request.PostTypeId]}TypeId");

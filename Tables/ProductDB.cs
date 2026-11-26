@@ -177,6 +177,7 @@ namespace HeroServer
 
             bool filterProductType = request.ProductTypeIds != null && request.ProductTypeIds.Length > 0 && request.ProductTypeIds[0] != -1L;
             (String whereFeed, String whereCount) = DBHelper.GetFeedWheres(request, filterProductType);
+            //throw new Exception(whereFeed);
 
             // QUERY FEED
             String strCmd = DBHelper.InitFeedCmd(request.Direction, "PublicationDateTime");
@@ -185,6 +186,7 @@ namespace HeroServer
                       " Product.Id AS ProductId," +
                       " Post.Title," +
                       " KProductSubtype.Name AS ProductSubtype," +
+                      " KProductSubtype.ProductTypeId AS ProductTypeId," +
                       " KCountry.Name AS Country," +
                       " KState.Name AS State," +
                       " KCurrency.Symbol AS Currency," +
@@ -192,7 +194,7 @@ namespace HeroServer
                       " Product.DiscountPrice," +
                       " CONVERT(VARCHAR(20), Link.LinkTypeId) + '|' + Link.Url AS Link," +
                       " CASE WHEN JFavorite.PostId IS NULL THEN 0 ELSE 1 END AS Favorite," +
-                      " (SELECT COUNT(*) FROM [J-Favorite] AS Favorite WHERE Favorite.PostId = Post.Id) AS FavoriteCount," +
+                      //" (SELECT COUNT(*) FROM [J-Favorite] AS Favorite WHERE Favorite.PostId = Post.Id) AS FavoriteCount," +
                       " Post.PublicationDateTime" +
                       " FROM [D-Post] AS Post" +
                       " INNER JOIN [D-Product] AS Product ON Product.PostId = Post.Id" +
