@@ -72,8 +72,8 @@ namespace HeroServer
                 }
                 else if (request.PostTypeId == PostType.Product)
                 {
-                    //if (request is ProductFeedRequest productRequest && productRequest.ProductTypeIds != null && productRequest.ProductTypeIds.Length > 0 && productRequest.ProductTypeIds[0] != -1L)
-                    //    where.Add("ProductTypeId IN (SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@ProductTypeIds, ','))");
+                    if (request is ProductFeedRequest productRequest && productRequest.ProductTypeIds != null && productRequest.ProductTypeIds.Length > 0 && productRequest.ProductTypeIds[0] != -1L)
+                        where.Add("KProductSubtype.ProductTypeId IN (SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@ProductTypeIds, ','))");
                 }
                 else
                     where.Add($"{feedTables[request.PostTypeId]}.{feedTables[request.PostTypeId]}TypeId = @{feedTables[request.PostTypeId]}TypeId");

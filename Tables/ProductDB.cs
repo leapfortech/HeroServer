@@ -186,7 +186,7 @@ namespace HeroServer
                       " Product.Id AS ProductId," +
                       " Post.Title," +
                       " KProductSubtype.Name AS ProductSubtype," +
-                      " KProductSubtype.ProductTypeId AS ProductTypeId," +
+                      //" KProductSubtype.ProductTypeId AS ProductTypeId," +
                       " KCountry.Name AS Country," +
                       " KState.Name AS State," +
                       " KCurrency.Symbol AS Currency," +
@@ -194,7 +194,7 @@ namespace HeroServer
                       " Product.DiscountPrice," +
                       " CONVERT(VARCHAR(20), Link.LinkTypeId) + '|' + Link.Url AS Link," +
                       " CASE WHEN JFavorite.PostId IS NULL THEN 0 ELSE 1 END AS Favorite," +
-                      //" (SELECT COUNT(*) FROM [J-Favorite] AS Favorite WHERE Favorite.PostId = Post.Id) AS FavoriteCount," +
+                      //" (SELECT COUNT(*) FROM[J-Favorite] AS Favorite WHERE Favorite.PostId = Post.Id) AS FavoriteCount," +
                       " Post.PublicationDateTime" +
                       " FROM [D-Post] AS Post" +
                       " INNER JOIN [D-Product] AS Product ON Product.PostId = Post.Id" +
@@ -212,6 +212,7 @@ namespace HeroServer
             strCmd += "SELECT COUNT(*) AS Total" +
                       " FROM [D-Post] AS Post" +
                       " INNER JOIN [D-Product] AS Product ON Product.PostId = Post.Id" +
+                      " LEFT JOIN [K-ProductSubtype] AS KProductSubtype ON KProductSubtype.Id = Product.ProductSubtypeId" +
                       whereCount + ";";
 
             using (SqlCommand command = new SqlCommand(strCmd, conn))
