@@ -47,9 +47,14 @@ namespace HeroServer
                 where.Add("Post.StateId = @StateId");
 
             if (request.FavoriteAppUserId != -1L)
-                where.Add($"EXISTS(SELECT 1 FROM [J-Favorite] AS Favorite WHERE Favorite.PostId = Post.Id AND Favorite.AppUserId = @FavoriteAppUserId)");
-
-            if (request.SelectedAppUserId != -1L)
+            {
+                if (request.SelectedAppUserId != -1L)
+                    where.Add($"(EXISTS(SELECT 1 FROM [J-Favorite] AS Favorite WHERE Favorite.PostId = Post.Id AND Favorite.AppUserId = @FavoriteAppUserId)" +
+                              $" OR EXISTS(SELECT 1 FROM [J-Selected] AS Selected WHERE Selected.PostId = Post.Id AND Selected.AppUserId = @SelectedAppUserId))");
+                else
+                    where.Add($"EXISTS(SELECT 1 FROM [J-Favorite] AS Favorite WHERE Favorite.PostId = Post.Id AND Favorite.AppUserId = @FavoriteAppUserId)");
+            }
+            else if (request.SelectedAppUserId != -1L)
                 where.Add($"EXISTS(SELECT 1 FROM [J-Selected] AS Selected WHERE Selected.PostId = Post.Id AND Selected.AppUserId = @SelectedAppUserId)");
 
             // MULTI
