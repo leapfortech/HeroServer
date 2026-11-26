@@ -29,6 +29,9 @@ namespace HeroServer
             expirationTimes = [0, taleExpTime, recipeExpTime, treatmentExpTime, radioExpTime, productExpTime, happeningExpTime, newsExpTime, 0, memoryExpTime];
         }
 
+        private static readonly String favoriteWhere = "EXISTS(SELECT 1 FROM [J-Favorite] AS Favorite WHERE Favorite.PostId = Post.Id AND Favorite.AppUserId = @FavoriteAppUserId)";
+        private static readonly String selectedWhere = "EXISTS(SELECT 1 FROM [J-Selected] AS Selected WHERE Selected.PostId = Post.Id AND Selected.AppUserId = @SelectedAppUserId)";
+
         public static (String, String) GetFeedWheres(PostFeedRequest request, bool filterTypeId = false)
         {
             // FILTERS
@@ -49,13 +52,12 @@ namespace HeroServer
             if (request.FavoriteAppUserId != -1L)
             {
                 if (request.SelectedAppUserId != -1L)
-                    where.Add($"(EXISTS(SELECT 1 FROM [J-Favorite] AS Favorite WHERE Favorite.PostId = Post.Id AND Favorite.AppUserId = @FavoriteAppUserId)" +
-                              $" OR EXISTS(SELECT 1 FROM [J-Selected] AS Selected WHERE Selected.PostId = Post.Id AND Selected.AppUserId = @SelectedAppUserId))");
+                    where.Add($"{favoriteWhere} OR {selectedWhere}");
                 else
-                    where.Add($"EXISTS(SELECT 1 FROM [J-Favorite] AS Favorite WHERE Favorite.PostId = Post.Id AND Favorite.AppUserId = @FavoriteAppUserId)");
+                    where.Add(favoriteWhere);
             }
             else if (request.SelectedAppUserId != -1L)
-                where.Add($"EXISTS(SELECT 1 FROM [J-Selected] AS Selected WHERE Selected.PostId = Post.Id AND Selected.AppUserId = @SelectedAppUserId)");
+                where.Add(selectedWhere);
 
             // MULTI
             if (filterTypeId)
