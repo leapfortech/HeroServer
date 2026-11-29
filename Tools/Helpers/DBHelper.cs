@@ -52,7 +52,7 @@ namespace HeroServer
             if (request.FavoriteAppUserId != -1L)
             {
                 if (request.SelectedAppUserId != -1L)
-                    where.Add($"{favoriteWhere} OR {selectedWhere}");
+                    where.Add($"({favoriteWhere} OR {selectedWhere})");
                 else
                     where.Add(favoriteWhere);
             }
