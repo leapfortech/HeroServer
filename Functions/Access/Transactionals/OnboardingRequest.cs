@@ -6,18 +6,18 @@ namespace HeroServer
     {
         public long AppUserId { get; set; }
         public Identity Identity { get; set; }
-        public Address Address { get; set; }
+        public LocalityRequest LocalityRequest { get; set; }
         public String Portrait { get; set; }
 
         public OnboardingRequest()
         {
         }
 
-        public OnboardingRequest(long appUserId, Identity identity, Address address, String portrait)
+        public OnboardingRequest(long appUserId, Identity identity, LocalityRequest localityRequest, String portrait)
         {
             AppUserId = appUserId;
             Identity = identity;
-            Address = address;
+            LocalityRequest = localityRequest;
             Portrait = portrait;
         }
     }

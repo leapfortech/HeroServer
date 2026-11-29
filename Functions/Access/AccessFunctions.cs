@@ -110,7 +110,6 @@ namespace HeroServer
             using (TransactionScope scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
             {
                 onboardingResponse.IdentityId = await IdentityFunctions.RegisterByAppUser(onboardingRequest.AppUserId, onboardingRequest.Identity);
-                onboardingResponse.AddressId = await AddressFunctions.RegisterByAppUser(onboardingRequest.AppUserId, onboardingRequest.Address);
                 onboardingResponse.LocalityResponse = null;
 
                 await AppUserFunctions.RegisterPortrait(onboardingRequest.AppUserId, onboardingRequest.Portrait);
@@ -118,37 +117,9 @@ namespace HeroServer
                 // Onboarding = 2
                 await AppUserFunctions.UpdateOption(onboardingRequest.AppUserId, 0, 2);
 
-                // Locality Default
-                Locality locality = await new LocalityDB().GetByAppUserIdAndLocalityType(onboardingRequest.AppUserId, 1);
-
-                String CountriesWithState = await AppParamFunctions.GetValue("CountriesWithState");
-                String CountriesWithCity = await AppParamFunctions.GetValue("CountriesWithCity");
-
-                bool birthRequireState = ContainsCountry(CountriesWithState, onboardingRequest.Identity.BirthCountryId);
-                bool birthRequireCity = ContainsCountry(CountriesWithCity, onboardingRequest.Identity.BirthCountryId);
-
-                bool addressRequireState = ContainsCountry(CountriesWithState, onboardingRequest.Address.CountryId);
-                bool addressRequireCity = ContainsCountry(CountriesWithCity, onboardingRequest.Address.CountryId);
-
-                bool hasBirthLocation = onboardingRequest.Identity.BirthCountryId != -1 &&
-                                        (!birthRequireState || onboardingRequest.Identity.BirthStateId != -1) &&
-                                        (!birthRequireCity || onboardingRequest.Identity.BirthCityId != -1);
-
-                bool hasAddressLocation = onboardingRequest.Address.CountryId != -1 &&
-                                          (!addressRequireState || onboardingRequest.Address.StateId != -1) &&
-                                          (!addressRequireCity || onboardingRequest.Address.CityId != -1);
-
-                if (locality == null && hasBirthLocation && hasAddressLocation)
-                {
-                    DateTime now = DateTime.Now;
-                    Locality interestLocality = new Locality(-1, onboardingRequest.AppUserId, 1, onboardingRequest.Identity.BirthCountryId,
-                                                             onboardingRequest.Identity.BirthStateId, onboardingRequest.Identity.BirthCityId, now, now, 1);
-
-                    Locality currentLocality = new Locality(-1, onboardingRequest.AppUserId, 2, onboardingRequest.Address.CountryId,
-                                                            onboardingRequest.Address.StateId, onboardingRequest.Address.CityId, now, now, 1);
-
-                    onboardingResponse.LocalityResponse = await AppUserFunctions.RegisterLocality(new LocalityRequest(interestLocality, currentLocality));
-                }
+                // Localities
+                if (onboardingRequest.LocalityRequest != null && onboardingRequest.LocalityRequest.InterestLocality != null)
+                    onboardingResponse.LocalityResponse = await AppUserFunctions.RegisterLocality(onboardingRequest.LocalityRequest);
 
                 scope.Complete();
             }
