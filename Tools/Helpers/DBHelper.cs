@@ -49,6 +49,17 @@ namespace HeroServer
             if (request.StateId != -1L)
                 where.Add("Post.StateId = @StateId");
 
+            if (request.ReactionAppUserId != -1L && (request.PostTypeId == PostType.Tale ||
+                                         request.PostTypeId == PostType.Happening ||
+                                         request.PostTypeId == PostType.Product))
+            {
+                where.Add("EXISTS (" +
+                          "SELECT 1 FROM [D-Locality] AS UserLocality " +
+                          "INNER JOIN [D-Locality] AS PostLocality ON PostLocality.CountryId = UserLocality.CountryId " +
+                          "WHERE UserLocality.AppUserId = @ReactionAppUserId AND UserLocality.LocalityType = 1 AND UserLocality.Status = 1 " +
+                          "AND PostLocality.AppUserId = Post.AppUserId AND PostLocality.LocalityType = 1 AND PostLocality.Status = 1)");
+            }
+
             if (request.FavoriteAppUserId != -1L)
             {
                 if (request.SelectedAppUserId != -1L)
